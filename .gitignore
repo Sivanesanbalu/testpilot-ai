@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.production
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.key
+secrets.json
+credentials.json
+backend/firebase-key.json
+backend/firebase-key.json
