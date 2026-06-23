@@ -7,17 +7,22 @@ from app.services.firebase_service import db
 
 def save_github_token(
     user_id: str,
-    token: str
+    token: str,
+    repository: str = None
 ):
+    data = {
+        "github_token": token
+    }
+
+    if repository:
+        data["github_repository"] = repository
 
     db.collection(
         "integrations"
     ).document(
         user_id
     ).set(
-        {
-            "github_token": token
-        },
+        data,
         merge=True
     )
 
@@ -79,19 +84,24 @@ def save_jira_credentials(
     user_id: str,
     email: str,
     api_token: str,
-    domain: str
+    domain: str,
+    project_key: str = None
 ):
+    data = {
+        "jira_email": email,
+        "jira_token": api_token,
+        "jira_domain": domain
+    }
+
+    if project_key:
+        data["jira_project_key"] = project_key
 
     db.collection(
         "integrations"
     ).document(
         user_id
     ).set(
-        {
-            "jira_email": email,
-            "jira_token": api_token,
-            "jira_domain": domain
-        },
+        data,
         merge=True
     )
 
@@ -128,6 +138,9 @@ def get_integrations(
             "jira_connected":
                 False,
 
+            "cicd_connected":
+                False,
+
             "data":
                 {}
         }
@@ -157,9 +170,34 @@ def get_integrations(
                 )
             ),
 
+        "cicd_connected":
+            bool(
+                data.get(
+                    "cicd",
+                    {}
+                ).get(
+                    "target_url"
+                )
+            ),
+
         "data":
             data
     }
+
+
+def get_integration_data(
+    user_id: str
+):
+    doc = db.collection(
+        "integrations"
+    ).document(
+        user_id
+    ).get()
+
+    if not doc.exists:
+        return {}
+
+    return doc.to_dict()
 
 
 # ------------------------

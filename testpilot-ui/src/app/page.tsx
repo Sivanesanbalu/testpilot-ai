@@ -1,5 +1,6 @@
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
+import { Marquee } from "@/components/landing/Marquee";
 import Features from "@/components/landing/Features";
 import { Workflow } from "@/components/landing/Workflow";
 import { DemoPreview } from "@/components/landing/DemoPreview";
@@ -13,6 +14,7 @@ export default function Home() {
     <>
       <Navbar />
       <Hero />
+      <Marquee />
       <Features />
       <Workflow />
       <DemoPreview />

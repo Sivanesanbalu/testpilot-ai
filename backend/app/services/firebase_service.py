@@ -1,18 +1,53 @@
 import firebase_admin
 from firebase_admin import credentials
 from firebase_admin import firestore
+from pathlib import Path
 
-cred = credentials.Certificate(
-    "firebase-key.json"
-)
 
-if not firebase_admin._apps:
-    firebase_admin.initialize_app(cred)
+class FirebaseUnavailableError(RuntimeError):
+    pass
 
-db = firestore.client()
+
+class UnavailableFirestore:
+
+    def collection(self, *_args, **_kwargs):
+        raise FirebaseUnavailableError(
+            "Firebase is not configured. Add firebase-key.json or configure Firebase credentials."
+        )
+
+
+def _init_firestore():
+    key_path = Path("firebase-key.json")
+
+    if not key_path.exists():
+        return UnavailableFirestore()
+
+    cred = credentials.Certificate(
+        str(key_path)
+    )
+
+    if not firebase_admin._apps:
+        firebase_admin.initialize_app(cred)
+
+    return firestore.client()
+
+
+db = _init_firestore()
+
+
+def _firebase_available():
+    return not isinstance(
+        db,
+        UnavailableFirestore
+    )
 
 
 def save_report(report):
+    if not _firebase_available():
+        return {
+            "status": "skipped",
+            "reason": "Firebase is not configured"
+        }
 
     doc_ref = db.collection(
         "reports"
@@ -26,7 +61,28 @@ def save_report(report):
     }
 
 
+def save_website_understanding(result):
+    if not _firebase_available():
+        return {
+            "status": "skipped",
+            "reason": "Firebase is not configured"
+        }
+
+    doc_ref = db.collection(
+        "website_understanding"
+    ).document()
+
+    doc_ref.set(result)
+
+    return {
+        "status": "saved",
+        "understanding_id": doc_ref.id
+    }
+
+
 def get_reports():
+    if not _firebase_available():
+        return []
 
     reports = []
 
@@ -46,6 +102,8 @@ def get_reports():
 
 
 def get_report_by_id(report_id):
+    if not _firebase_available():
+        return None
 
     doc = db.collection(
         "reports"
@@ -64,6 +122,12 @@ def get_report_by_id(report_id):
 
 
 def delete_report(report_id):
+    if not _firebase_available():
+        return {
+            "status": "skipped",
+            "reason": "Firebase is not configured",
+            "report_id": report_id
+        }
 
     db.collection(
         "reports"
@@ -82,6 +146,12 @@ def delete_report(report_id):
 # ------------------------
 
 def delete_all_reports():
+    if not _firebase_available():
+        return {
+            "status": "skipped",
+            "reason": "Firebase is not configured",
+            "deleted": 0
+        }
 
     docs = db.collection(
         "reports"

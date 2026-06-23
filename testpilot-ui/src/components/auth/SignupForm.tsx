@@ -21,7 +21,7 @@ export function SignupForm() {
     try {
       setLoading(true);
 
-      await signup(email, password);
+      await signup(name, email, password);
 
       router.push("/dashboard");
     } catch (error: any) {

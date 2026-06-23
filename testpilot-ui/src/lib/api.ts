@@ -10,17 +10,19 @@ export const api = axios.create({
 });
 
 /* Global Response Handler */
-
 api.interceptors.response.use(
   (response) => response,
-
   (error) => {
-    console.error(
-      "API Error:",
-      error?.response?.data ||
-        error.message
-    );
-
+    if (error.code === 'ECONNABORTED' || error.request) {
+      // Network error - no response available
+      console.error("Network Error:", error.message);
+    } else if (error.response) {
+      // HTTP error with response
+      console.error("API Error:", error.response.data || error.message);
+    } else {
+      // Other error
+      console.error("Unknown Error:", error.message);
+    }
     return Promise.reject(error);
   }
 );
@@ -47,6 +49,55 @@ export const dashboardApi = {
     api.get("/ai-analysis", {
       params: { url },
     }),
+
+  websiteUnderstanding: (
+    url: string,
+    options?: {
+      includeGeneratedCode?: boolean;
+      persist?: boolean;
+      maxPages?: number;
+    }
+  ) =>
+    api.get(
+      "/website-understanding",
+      {
+        params: {
+          url,
+          include_generated_code:
+            options?.includeGeneratedCode ??
+            false,
+          persist:
+            options?.persist ??
+            false,
+          max_pages:
+            options?.maxPages ??
+            8,
+        },
+      }
+    ),
+
+  detailedTestCases: (
+    url: string
+  ) =>
+    api.get(
+      "/detailed-test-cases",
+      {
+        params: { url },
+      }
+    ),
+
+  aiTestExecution: (
+    url: string
+  ) =>
+    api.get(
+      "/ai-test-execution",
+      {
+        params: {
+          url,
+          max_tests: 8,
+        },
+      }
+    ),
 
   autonomousQA: (
     url: string,
@@ -131,7 +182,10 @@ export const dashboardApi = {
     api.get(
       "/api-test",
       {
-        params: { url },
+        params: {
+          url,
+          max_endpoints: 20,
+        },
       }
     ),
 
@@ -190,6 +244,110 @@ export const dashboardApi = {
       }
     ),
 
+  securityTest: (
+    url: string,
+    activeScan = true
+  ) =>
+    api.get(
+      "/security-test",
+      {
+        params: {
+          url,
+          active_scan:
+            activeScan,
+        },
+      }
+    ),
+
+  databaseTest: (
+    url: string
+  ) =>
+    api.get(
+      "/database-test",
+      {
+        params: {
+          url,
+          max_endpoints: 20,
+        },
+      }
+    ),
+
+  graphqlTest: (
+    url: string
+  ) =>
+    api.get(
+      "/graphql-test",
+      {
+        params: { url },
+      }
+    ),
+
+  websocketTest: (
+    url: string
+  ) =>
+    api.get(
+      "/websocket-test",
+      {
+        params: { url },
+      }
+    ),
+
+  contractTest: (
+    url: string
+  ) =>
+    api.get(
+      "/contract-test",
+      {
+        params: {
+          url,
+          max_endpoints: 12,
+        },
+      }
+    ),
+
+  chaosTest: (
+    url: string
+  ) =>
+    api.get(
+      "/chaos-test",
+      {
+        params: {
+          url,
+          samples: 5,
+        },
+      }
+    ),
+
+  productionMonitoring: (
+    url: string
+  ) =>
+    api.get(
+      "/production-monitoring",
+      {
+        params: { url },
+      }
+    ),
+
+  syntheticMonitoring: (
+    url: string
+  ) =>
+    api.get(
+      "/synthetic-monitoring",
+      {
+        params: { url },
+      }
+    ),
+
+  rumTest: (
+    url: string
+  ) =>
+    api.get(
+      "/rum-test",
+      {
+        params: { url },
+      }
+    ),
+
   bugReport: (
     url: string
   ) =>
@@ -211,6 +369,178 @@ export const dashboardApi = {
       "/screenshot-report",
       {
         params: { url },
+      }
+    ),
+
+  lighthouseAudit: (
+    url: string
+  ) =>
+    api.get(
+      "/performance-report",
+      {
+        params: { url },
+      }
+    ),
+
+  wcagScore: (
+    url: string
+  ) =>
+    api.get(
+      "/accessibility-report",
+      {
+        params: { url },
+      }
+    ),
+
+  brokenLinkScan: (
+    url: string,
+    maxLinks = 50
+  ) =>
+    api.get(
+      "/broken-link-scan",
+      {
+        params: {
+          url,
+          max_links:
+            maxLinks,
+        },
+      }
+    ),
+
+  exportPdfReport: (
+    url: string
+  ) =>
+    api.get(
+      "/export-pdf-report",
+      {
+        params: { url },
+        responseType: "blob",
+      }
+    ),
+
+  exportExcelReport: (
+    url: string
+  ) =>
+    api.get(
+      "/export-excel-report",
+      {
+        params: { url },
+        responseType: "blob",
+      }
+    ),
+
+  captureScreenshotHistory: (
+    url: string,
+    projectId?: string,
+    label?: string
+  ) =>
+    api.post(
+      "/screenshot-history/capture",
+      null,
+      {
+        params: {
+          url,
+          project_id:
+            projectId,
+          label,
+        },
+      }
+    ),
+
+  screenshotHistory: (
+    projectId?: string,
+    url?: string,
+    limit = 20
+  ) =>
+    api.get(
+      "/screenshot-history",
+      {
+        params: {
+          project_id:
+            projectId,
+          url,
+          limit,
+        },
+      }
+    ),
+
+  loadTest: (
+    url: string,
+    virtualUsers = 5,
+    requestsPerUser = 5
+  ) =>
+    api.get(
+      "/load-test",
+      {
+        params: {
+          url,
+          virtual_users:
+            virtualUsers,
+          requests_per_user:
+            requestsPerUser,
+        },
+      }
+    ),
+
+  stressTest: (
+    url: string,
+    startUsers = 5,
+    stepUsers = 5,
+    steps = 4
+  ) =>
+    api.get(
+      "/stress-test",
+      {
+        params: {
+          url,
+          start_users:
+            startUsers,
+          step_users:
+            stepUsers,
+          steps,
+        },
+      }
+    ),
+
+  saveTestSchedule: (
+    projectId: string,
+    url: string,
+    frequency = "daily",
+    testTypes = [
+      "lighthouse",
+      "accessibility",
+      "broken_links",
+    ],
+    timeOfDay = "09:00",
+    timezone = "UTC",
+    enabled = true
+  ) =>
+    api.post(
+      "/test-schedule",
+      {
+        project_id:
+          projectId,
+        url,
+        frequency,
+        test_types:
+          testTypes,
+        time_of_day:
+          timeOfDay,
+        timezone,
+        enabled,
+      }
+    ),
+
+  getTestSchedules: (
+    projectId?: string
+  ) =>
+    api.get(
+      "/test-schedules",
+      {
+        params: {
+          project_id:
+            projectId,
+        },
       }
     ),
 
@@ -241,6 +571,51 @@ export const dashboardApi = {
   reportHistory: () =>
     api.get(
       "/report-history"
+    ),
+
+  qualityAnalytics: (
+    projectId?: string
+  ) =>
+    api.get(
+      "/quality-analytics",
+      {
+        params: {
+          project_id:
+            projectId,
+        },
+      }
+    ),
+
+  getAssignments: (
+    projectId?: string,
+    status?: string
+  ) =>
+    api.get(
+      "/assignments",
+      {
+        params: {
+          project_id:
+            projectId,
+          status,
+        },
+      }
+    ),
+
+  createAssignment: (
+    assignment: Record<string, unknown>
+  ) =>
+    api.post(
+      "/assignments",
+      assignment
+    ),
+
+  updateAssignment: (
+    assignmentId: string,
+    assignment: Record<string, unknown>
+  ) =>
+    api.patch(
+      `/assignments/${assignmentId}`,
+      assignment
     ),
 
   getReport: (
@@ -293,7 +668,8 @@ export const dashboardApi = {
 
   connectGithub: (
     userId: string,
-    token: string
+    token: string,
+    repository?: string
   ) =>
     api.post(
       "/integration/github",
@@ -302,6 +678,7 @@ export const dashboardApi = {
         params: {
           user_id: userId,
           token,
+          repository,
         },
       }
     ),
@@ -329,7 +706,8 @@ export const dashboardApi = {
     userId: string,
     email: string,
     apiToken: string,
-    domain: string
+    domain: string,
+    projectKey?: string
   ) =>
     api.post(
       "/integration/jira",
@@ -341,6 +719,8 @@ export const dashboardApi = {
           api_token:
             apiToken,
           domain,
+          project_key:
+            projectKey,
         },
       }
     ),
@@ -355,6 +735,81 @@ export const dashboardApi = {
       {
         params: {
           user_id: userId,
+        },
+      }
+    ),
+
+  createBugTicket: (
+    userId: string,
+    provider: string,
+    bug: Record<string, unknown>,
+    baseUrl = "http://127.0.0.1:8000"
+  ) =>
+    api.post(
+      "/integration/bug-ticket",
+      {
+        user_id: userId,
+        provider,
+        bug,
+        base_url:
+          baseUrl,
+      }
+    ),
+
+  configureCICD: (
+    userId: string,
+    targetUrl: string,
+    provider: string,
+    failOnBugs = true,
+    maxTests = 8
+  ) =>
+    api.post(
+      "/cicd/config",
+      {
+        user_id: userId,
+        target_url: targetUrl,
+        provider,
+        fail_on_bugs:
+          failOnBugs,
+        max_tests:
+          maxTests,
+      }
+    ),
+
+  githubActionsTemplate: (
+    apiBaseUrl: string,
+    targetUrl: string,
+    userId: string
+  ) =>
+    api.get(
+      "/cicd/github-actions",
+      {
+        params: {
+          api_base_url:
+            apiBaseUrl,
+          target_url:
+            targetUrl,
+          user_id:
+            userId,
+        },
+      }
+    ),
+
+  jenkinsfileTemplate: (
+    apiBaseUrl: string,
+    targetUrl: string,
+    userId: string
+  ) =>
+    api.get(
+      "/cicd/jenkinsfile",
+      {
+        params: {
+          api_base_url:
+            apiBaseUrl,
+          target_url:
+            targetUrl,
+          user_id:
+            userId,
         },
       }
     ),
@@ -375,7 +830,7 @@ export const dashboardApi = {
 
   saveSettings: (
     userId: string,
-    settings: any
+    settings: Record<string, unknown>
   ) =>
     api.post(
       "/settings",
@@ -393,9 +848,7 @@ export const dashboardApi = {
     api.get("/run-suite"),
 
   executeLogin: () =>
-    api.get(
-      "/execute-login"
-    ),
+    api.get("/execute-login"),
 
   generateTests: () =>
     api.get("/test-ai"),

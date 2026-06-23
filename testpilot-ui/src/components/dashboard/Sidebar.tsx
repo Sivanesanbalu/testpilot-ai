@@ -15,9 +15,19 @@ import {
   Settings,
   X,
   Zap,
+  Bot,
+  Sparkles,
+  MessageCircle,
+  Activity,
+  Radio,
+  TestTube,
+  Eye,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { AIBotCharacter } from "@/components/ai-agent/AIBotCharacter";
+import { useBotAnimation } from "@/components/ai-agent/useBotAnimation";
+import { useAIAgent } from "@/components/ai-agent/AIAgentProvider";
 
 const navGroups = [
   {
@@ -40,6 +50,29 @@ const navGroups = [
         href: "/reports",
         icon: FileText,
         hint: "Evidence and defects",
+      },
+    ],
+  },
+  {
+    section: "Monitor",
+    items: [
+      {
+        label: "Real User Monitoring",
+        href: "/monitoring/real-user-monitoring",
+        icon: Eye,
+        hint: "RUM, vitals, sessions",
+      },
+      {
+        label: "Synthetic Monitoring",
+        href: "/monitoring/synthetic-monitoring",
+        icon: TestTube,
+        hint: "Journey checks",
+      },
+      {
+        label: "Production Monitoring",
+        href: "/monitoring/production-monitoring",
+        icon: Radio,
+        hint: "Infra, uptime, backends",
       },
     ],
   },
@@ -82,6 +115,8 @@ const navGroups = [
 export function Sidebar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { animationData } = useBotAnimation();
+  const { setOpen: setAIOpen, isOpen: isAIOpen } = useAIAgent();
 
   return (
     <>
@@ -99,13 +134,14 @@ export function Sidebar() {
 
       <aside
         className={cn(
-          "fixed lg:sticky top-0 left-0 z-40 h-screen w-80 shrink-0 transition-transform duration-300",
-          "bg-sidebar/95 border-r border-sidebar-border flex flex-col shadow-2xl shadow-black/20",
+          "fixed lg:sticky top-0 left-0 z-40 h-screen w-80 shrink-0 flex flex-col shadow-2xl shadow-black/20",
+          "bg-sidebar/95 border-r border-sidebar-border",
           open
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0",
         )}
       >
+        {/* ── Logo / Header ── */}
         <div className="px-5 py-5 border-b border-sidebar-border">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-xl bg-gradient-primary shadow-glow flex items-center justify-center">
@@ -123,6 +159,7 @@ export function Sidebar() {
           </div>
         </div>
 
+        {/* ── Navigation ── */}
         <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
           {navGroups.map((group) => (
             <div key={group.section}>
@@ -185,24 +222,76 @@ export function Sidebar() {
           ))}
         </nav>
 
-        <div className="m-3 mt-0 p-3 rounded-xl glass flex items-center gap-3">
-          <div className="size-10 rounded-full bg-gradient-primary flex items-center justify-center text-sm font-semibold text-white">
-            SB
-          </div>
+        {/* ── AI Assistant Section (always at bottom) ── */}
+        <div className="shrink-0 px-3 pb-4 pt-2 border-t border-sidebar-border">
+          <motion.button
+            onClick={() => {
+              setOpen(false);
+              setAIOpen(true);
+            }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className={cn(
+              "w-full relative overflow-hidden rounded-2xl p-3.5 text-left transition-all duration-300 group",
+              "bg-gradient-to-br from-emerald-500/[0.06] to-emerald-400/[0.02]",
+              "border border-emerald-500/10 hover:border-emerald-500/25",
+              "hover:shadow-lg hover:shadow-emerald-500/5",
+              isAIOpen && "ring-1 ring-emerald-500/30",
+            )}
+          >
+            {/* Hover glow */}
+            <div className="absolute -inset-2 bg-emerald-500/5 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium truncate">
-              Sivanesan B
-            </div>
-            <div className="text-xs text-muted-foreground truncate">
-              TestPilot Admin
-            </div>
-          </div>
+            {/* Subtle border glow on hover */}
+            <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-emerald-500/5 via-transparent to-emerald-500/5" />
 
-          <div className="size-2 rounded-full bg-green-500" />
+            <div className="relative flex items-center gap-3.5">
+              {/* Lottie Bot Avatar */}
+              <div className="relative shrink-0">
+                <AIBotCharacter
+                  size={52}
+                  status="idle"
+                  animationData={animationData}
+                  showGlow={true}
+                />
+              </div>
+
+              {/* Text Content */}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[13px] font-bold text-white/90 tracking-tight">
+                    TestPilot AI Agent
+                  </span>
+                  <span className="size-1.5 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400/50 animate-pulse shrink-0" />
+                </div>
+                <p className="text-[11px] text-white/40 leading-relaxed">
+                  Ask me anything about testing
+                </p>
+
+                {/* Action hint */}
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/10">
+                    <MessageCircle className="size-2.5 text-emerald-400" />
+                    <span className="text-[8px] font-semibold text-emerald-400 uppercase tracking-wider">
+                      Click to chat
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Top-right sparkle */}
+              <div className="absolute top-0 right-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <Sparkles className="size-3 text-emerald-400/50" />
+              </div>
+            </div>
+
+            {/* Bottom gradient line */}
+            <div className="absolute bottom-0 left-3 right-3 h-px bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          </motion.button>
         </div>
       </aside>
 
+      {/* Mobile overlay backdrop */}
       {open && (
         <div
           onClick={() => setOpen(false)}
