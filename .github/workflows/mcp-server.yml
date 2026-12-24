@@ -1,0 +1,32 @@
+name: MCP server
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'mcp-server/**', '.github/workflows/mcp-server.yml' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'mcp-server/**', '.github/workflows/mcp-server.yml' ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            mcp-server
+            .github
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install .
+      - run: playwright install --with-deps chromium
+      - run: python -m unittest -v tests.test_e2e
