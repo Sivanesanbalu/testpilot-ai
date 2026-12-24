@@ -1,0 +1,4 @@
+testpilot-reports/
+.venv/
+__pycache__/
+*.egg-info/
