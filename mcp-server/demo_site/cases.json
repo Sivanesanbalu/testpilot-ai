@@ -1,0 +1,12 @@
+[
+ {"title":"Valid email signs up","type":"functional","priority":"high","steps":[
+  {"action":"fill","target":"#email","value":"a@example.com"},{"action":"click","target":"button:has-text(\"Sign up\")"},
+  {"action":"expect_text","target":"#msg","value":"Welcome"}]},
+ {"title":"Empty email is rejected","type":"negative","priority":"high","steps":[
+  {"action":"click","target":"button:has-text(\"Sign up\")"},{"action":"expect_text","target":"#msg","value":"required"}]},
+ {"title":"Invalid email is rejected","type":"negative","priority":"high","steps":[
+  {"action":"fill","target":"#email","value":"abc"},{"action":"click","target":"button:has-text(\"Sign up\")"},
+  {"action":"expect_text","target":"#msg","value":"valid email"}]},
+ {"title":"Sign up form works on a phone","type":"ui","device":"mobile","steps":[
+  {"action":"expect_visible","target":"#email"},{"action":"expect_visible","target":"button:has-text(\"Sign up\")"}]}
+]

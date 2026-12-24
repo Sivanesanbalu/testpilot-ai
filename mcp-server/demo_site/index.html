@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Demo Shop sign up</title></head><body><h1>Create your account</h1>
+<form id="f" novalidate>
+<label for="email">Email</label> <input id="email" type="email" required>
+<input id="age" type="number" placeholder="Age">
+<button type="submit">Sign up</button></form>
+<p id="msg" role="status"></p><a href="/about.html">About</a> <a href="/missing.html">Help</a>
+<script>
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  // Deliberate bug: an empty email is rejected, but "abc" is accepted.
+  document.getElementById('msg').textContent = document.getElementById('email').value ? 'Welcome!' : 'Email is required';
+});
+</script></body></html>
